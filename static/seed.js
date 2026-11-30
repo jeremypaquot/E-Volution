@@ -1,0 +1,9 @@
+window.PROGRESSION_SEED=[
+{date:"2025-06-28",weight:68.8},{date:"2025-07-07",weight:69.6},{date:"2025-09-01",weight:72},{date:"2025-11-01",weight:71},{date:"2025-11-25",weight:69.1},{date:"2025-12-04",weight:69.4},{date:"2025-12-06",weight:68.9},{date:"2025-12-07",weight:69.3},{date:"2025-12-12",weight:69.1},{date:"2025-12-16",weight:68.9},{date:"2025-12-24",weight:68.2},
+{date:"2026-02-03",weight:68.5,waist:96,height:86,thigh:55},{date:"2026-02-04",weight:68},{date:"2026-02-05",weight:68.5},{date:"2026-02-11",weight:67.7},{date:"2026-02-14",weight:67.2},{date:"2026-02-18",weight:67.1,waist:94,height:83,thigh:56,arm:33},{date:"2026-02-27",weight:67.3},
+{date:"2026-03-05",weight:66.9},{date:"2026-03-11",weight:67,waist:92.2,thigh:52,arm:33.5},{date:"2026-03-13",weight:66.6},{date:"2026-03-21",weight:65.9},{date:"2026-04-01",weight:65.5},{date:"2026-04-22",weight:64.9,waist:89,thigh:51.5,arm:32.5},{date:"2026-04-29",weight:64.6},
+{date:"2026-06-16",weight:64},{date:"2026-06-20",weight:64.7},{date:"2026-07-07",weight:63.8,waist:89.5,height:80.5,thigh:52.5},{date:"2026-07-11",weight:63.8},{date:"2026-07-14",weight:63.9,waist:88.5},{date:"2026-07-23",weight:63.4},{date:"2026-07-30",weight:63.3},
+{date:"2026-08-07",weight:63.1},{date:"2026-08-13",weight:62.9},{date:"2026-08-21",weight:62.8},{date:"2026-09-02",weight:63,waist:86.5,arm:31.5},{date:"2026-09-15",weight:61.9,waist:84.5,thigh:52},{date:"2026-09-29",weight:63,waist:86},
+{date:"2026-10-02",weight:62.5},{date:"2026-10-07",weight:62.5,waist:84.5},{date:"2026-10-15",weight:61.3},{date:"2026-10-22",weight:61.6,waist:82},{date:"2026-10-24",weight:61.3,waist:82.5},{date:"2026-10-28",weight:62,waist:83.5},
+{date:"2026-11-06",weight:61},{date:"2026-11-07",weight:60.7},{date:"2026-11-24",weight:60.6},{date:"2026-11-30",weight:61,waist:83,height:78}
+];
