@@ -20,3 +20,20 @@ select{border:1px solid #e2e5ed;border-radius:9px;padding:11px 12px;font:14px in
 
 /* Espace compte : version plus sobre et premium */
 .auth-page{position:relative;overflow:hidden;min-height:100svh;padding:32px;background:#11172c;isolation:isolate}.auth-page:before,.auth-page:after{content:"";position:absolute;border-radius:50%;filter:blur(2px);z-index:-1}.auth-page:before{width:580px;height:580px;background:radial-gradient(circle,#596eea 0,rgba(89,110,234,0) 68%);left:-180px;top:-190px;opacity:.82}.auth-page:after{width:450px;height:450px;background:radial-gradient(circle,#18ad94 0,rgba(24,173,148,0) 68%);right:-160px;bottom:-200px;opacity:.35}.auth-card{position:relative;width:min(980px,100%);min-height:555px;display:grid;align-content:center;justify-items:start;padding:66px 11% 66px 53%;border:1px solid rgba(255,255,255,.15);border-radius:28px;background:rgba(255,255,255,.98);box-shadow:0 30px 100px rgba(0,0,0,.35)}.auth-card:before{content:"Evolution\A Votre progression, simplement.";white-space:pre-line;position:absolute;inset:0 auto 0 0;width:43%;padding:62px 48px;color:#fff;background:linear-gradient(155deg,#2a3274,#4559db 58%,#297eab);font:800 34px/1.15 'Plus Jakarta Sans';letter-spacing:-1.2px}.auth-card:after{content:"Des données privées, disponibles sur tous vos appareils.";position:absolute;left:48px;bottom:62px;width:270px;color:#dce2ff;font:500 15px/1.6 'DM Sans';letter-spacing:0}.auth-card .brand-mark{margin:0 0 20px;background:#edf0ff;color:#4154d8;padding:10px 14px}.auth-card h1{font-size:31px;letter-spacing:-1px}.auth-card .muted{font-size:15px;line-height:1.55}.auth-tabs{margin-top:30px;background:#f1f3f8}.auth-tab{font-size:13px}.auth-card form{width:100%;margin-top:22px}.auth-card input{height:48px;border-color:#dde2ee}.auth-card input:focus{outline:3px solid #e5e9ff;border-color:#5264de}.auth-card form button{height:49px;border-radius:10px;background:linear-gradient(115deg,#3648c7,#5267e7);box-shadow:0 8px 18px rgba(58,75,200,.22)}.auth-card form button:disabled{opacity:.65;cursor:wait}.auth-card #authMessage{min-height:20px;margin:14px 0 0;font-size:13px;line-height:1.45}.auth-card #authMessage.error{color:#ca3c4b}.auth-card #authMessage.success{color:#078568}@media(max-width:760px){.auth-page{padding:18px}.auth-card{min-height:0;padding:38px 26px;border-radius:22px}.auth-card:before,.auth-card:after{display:none}.auth-card h1{font-size:27px}}
+
+/* Correctif : l’écran de connexion ne doit jamais recouvrir une session ouverte. */
+.auth-page[hidden], #appScreen[hidden]{display:none!important}
+
+/* Tableau de bord mobile : lecture nette, sans surcharge. */
+@media(max-width:760px){
+  body{background:#f4f6fb}
+  header{position:sticky;top:0;z-index:10;height:64px;padding:0 18px;gap:8px;background:rgba(255,255,255,.94);backdrop-filter:blur(16px)}
+  nav{justify-content:center;gap:2px}.tab{font-size:12px;padding:9px 8px}.logout{font-size:0;padding:9px}.logout:after{content:"↪";font-size:20px}
+  main{padding:24px 16px 42px}.intro{margin-bottom:19px}.intro h1{font-size:27px}.days{min-width:76px;font-size:21px}
+  .profile-card{padding:18px;border-radius:18px}.profile-stats{display:grid;grid-template-columns:repeat(2,1fr);width:100%;gap:14px;border-top:1px solid #edf0f5;padding-top:16px}
+  .metrics{grid-template-columns:1fr 1fr;gap:10px}.metric{padding:15px;border-radius:16px}.metric strong{font-size:18px}.metric p{font-size:12px}.metric small{font-size:12px}
+  .body-changes{padding:18px;border-radius:18px}.measure-badges{gap:9px}.measure-badge{padding:13px}.measure-badge strong{font-size:18px}
+  .charts{gap:12px}.charts article{padding:17px;border-radius:18px;height:240px}
+  .summary{margin-top:16px;padding:20px;border-radius:18px}.summary h2{font-size:20px}
+  .auth-card{width:100%;padding:34px 24px;border-radius:22px}.auth-card h1{font-size:28px}.auth-card .muted{font-size:16px}
+}
