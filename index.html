@@ -7,7 +7,7 @@
 </head><body>
 <section id="authScreen" class="auth-page">
   <div class="auth-card">
-    <div class="brand-mark">E</div><p class="eyebrow">E-VOLUTION · PAR JÉRÉMY PAQUOT</p><h1>Votre suivi, partout.</h1>
+    <div class="brand-lockup auth-brand"><span class="brand-mark">E</span><span class="brand-words"><b>E‑VOLUTION</b><small>Par Jérémy Paquot</small></span></div><p class="eyebrow">SUIVI PERSONNEL</p><h1>Votre suivi, partout.</h1>
     <p class="muted">Connectez-vous pour retrouver vos mesures sur tous vos appareils.</p>
     <div class="auth-tabs"><button class="auth-tab active" data-auth="login">Connexion</button><button class="auth-tab" data-auth="signup">Créer un compte</button></div>
     <form id="authForm"><label>Adresse e-mail<input name="email" type="email" autocomplete="email" required></label><label>Mot de passe<input name="password" type="password" autocomplete="current-password" minlength="6" required></label><button id="authSubmit">Se connecter <span>→</span></button></form>
@@ -15,7 +15,7 @@
   </div>
 </section>
 <div id="appScreen" hidden>
-<header><a class="logo" href="#"><b>E</b><span class="logo-copy"><strong>E-Volution</strong><small>Par Jérémy PAQUOT</small></span></a>
+<header><a class="logo brand-lockup" href="#" aria-label="E-Volution, Par Jérémy Paquot"><span class="brand-mark">E</span><span class="brand-words"><b>E‑VOLUTION</b><small>Par Jérémy Paquot</small></span></a>
 <nav><button class="tab active" data-view="dashboard">Tableau de bord</button><button class="tab" data-view="entry">Saisie</button><button class="tab" data-view="profile">Paramètres</button></nav><button id="logout" class="logout">Déconnexion</button></header>
 <main>
 <section id="dashboard" class="view active"><div class="intro"><div><p class="eyebrow">VOTRE PARCOURS</p><h1>E-Volution</h1><p id="welcomeName" class="muted"></p></div><div id="days" class="days">—<small>jours de suivi</small></div></div><section id="profileCard" class="profile-card"></section><div id="migration"></div><div class="metrics" id="metrics"></div><section id="bodyChanges" class="body-changes"></section><div class="charts"><article><h2>Poids <span>kg</span></h2><canvas id="weightChart"></canvas></article><article><h2>Tour de ventre <span>cm</span></h2><canvas id="waistChart"></canvas></article></div><section id="summary" class="summary"></section></section>
