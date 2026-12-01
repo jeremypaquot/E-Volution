@@ -62,3 +62,12 @@
 .admin-backup>button{display:block;margin:12px 0;max-width:100%;white-space:normal}
 .admin-backup [hidden]{display:none!important}
 #backupMessage{overflow-wrap:anywhere}
+
+.pwa-install[hidden],.pwa-install button[hidden]{display:none!important}
+.pwa-install{position:fixed;bottom:20px;left:20px;z-index:30;display:flex;align-items:flex-start;gap:14px;width:min(380px,calc(100% - 40px));padding:20px 34px 20px 18px;border:1px solid #d5e5de;border-radius:20px;background:#fff;box-shadow:0 12px 40px #17304724;color:#173047}
+.pwa-install img{flex:none;border-radius:12px}
+.pwa-install strong{font-size:14px}
+.pwa-install p{margin:6px 0 0;font-size:13px;line-height:1.55;color:#607569}
+.pwa-install #pwaDismiss{position:absolute;top:3px;right:3px;width:32px;height:32px;padding:0;border:0;background:transparent;color:#607569;font-size:24px;line-height:1}
+.pwa-install #pwaInstallButton{margin-top:12px;padding:10px 14px;border:0;border-radius:10px;background:#08765d;color:#fff;font-size:13px;font-weight:700}
+@media(max-width:600px){.pwa-install{bottom:88px;left:16px;width:calc(100% - 32px)}}
