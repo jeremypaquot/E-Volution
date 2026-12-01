@@ -58,3 +58,11 @@
 .silhouette .waist-zone,.silhouette svg .callout:nth-of-type(3){transform:translateY(-20px)}
 .silhouette .hips-zone,.silhouette svg .callout:nth-of-type(4){transform:translateY(-25px)}
 .silhouette .thigh-zone,.silhouette svg .callout:nth-of-type(5){transform:translateY(-13px)}
+
+.admin-backup>button{display:block;margin:12px 0;max-width:100%;white-space:normal}
+.admin-backup [hidden]{display:none!important}
+#githubBackupForm{max-width:620px;margin:16px 0;padding:18px;border:1px solid var(--line);border-radius:16px;background:var(--paper)}
+#githubBackupForm label{display:grid;gap:8px}
+#githubBackupForm input{width:100%;min-width:0}
+#githubBackupForm button{margin:12px 8px 0 0;max-width:100%;white-space:normal}
+#backupMessage{overflow-wrap:anywhere}
