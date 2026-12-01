@@ -39,17 +39,21 @@ function achievementContainer() {
     element = document.createElement("section");
     element.id = "achievements";
     element.className = "achievements";
-    document.querySelector("#profileCard")?.before(element);
+    document.querySelector("#profileCard")?.after(element);
   }
   return element;
 }
 
 function sessionTrophyState(keys) {
-  const storageKey = "evolution:trophies:" + (user?.id || "anonymous");
-  const previous = JSON.parse(sessionStorage.getItem(storageKey) || "[]");
-  const firstRender = sessionStorage.getItem(storageKey) === null;
-  sessionStorage.setItem(storageKey, JSON.stringify(keys));
-  return { previous, firstRender };
+  try {
+    const storageKey = "evolution:trophies:" + (user?.id || "anonymous");
+    const saved = sessionStorage.getItem(storageKey);
+    const previous = JSON.parse(saved || "[]");
+    sessionStorage.setItem(storageKey, JSON.stringify(keys));
+    return { previous: Array.isArray(previous) ? previous : [], firstRender: saved === null };
+  } catch {
+    return { previous: [], firstRender: true };
+  }
 }
 
 function renderAchievements() {
@@ -75,9 +79,13 @@ function renderAchievements() {
   container.innerHTML = '<div class="achievements-head"><div><p class="eyebrow">MES TROPHÉES</p><h2>Chaque palier compte.</h2><p class="muted">' + reference + '</p></div></div><div class="trophy-list" aria-label="Trophées de perte de poids">' + trophyCards + "</div>" + speed;
 }
 
-const achievementObserver = new MutationObserver(() => renderAchievements());
+const achievementObserver = new MutationObserver(() => {
+  try { renderAchievements(); } catch (error) { console.error("Impossible d’afficher les trophées", error); }
+});
 const metricContainer = document.querySelector("#metrics");
+const profileContainer = document.querySelector("#profileCard");
 if (metricContainer) achievementObserver.observe(metricContainer, { childList: true });
+if (profileContainer) achievementObserver.observe(profileContainer, { childList: true });
 renderAchievements();
 
 /* Exposé pour les vérifications automatisées locales, sans dépendance Supabase. */
