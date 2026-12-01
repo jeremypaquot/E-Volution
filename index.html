@@ -7,12 +7,14 @@
 </head><body>
 <section id="authScreen" class="auth-page">
   <div class="auth-card">
+    <div class="auth-content">
     <div class="brand-lockup auth-brand"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false"><rect x="2" y="2" width="44" height="44" rx="14" fill="url(#evoGradient)"/><path d="M15 14h16M15 24h12M15 34h16" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M27 31l5-5 4 3" fill="none" stroke="#aaf2db" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><defs><linearGradient id="evoGradient" x1="4" y1="3" x2="44" y2="46" gradientUnits="userSpaceOnUse"><stop stop-color="#112f49"/><stop offset="1" stop-color="#119b78"/></linearGradient></defs></svg></span><span class="brand-words"><b>E‑VOLUTION</b><small>Par Jérémy Paquot</small></span></div><p class="eyebrow">SUIVI PERSONNEL</p><h1>Votre suivi, partout.</h1>
     <p class="muted">Connectez-vous pour retrouver vos mesures sur tous vos appareils.</p>
     <div class="auth-tabs"><button class="auth-tab active" data-auth="login">Connexion</button><button class="auth-tab" data-auth="signup">Créer un compte</button></div>
     <form id="authForm"><label>Adresse e-mail<input name="email" type="email" autocomplete="email" required></label><label>Mot de passe<input name="password" type="password" autocomplete="current-password" minlength="6" required></label><button id="authSubmit">Se connecter <span>→</span></button></form>
     <button id="magicLogin" class="magic-login" type="button">Recevoir un lien de connexion</button><button id="resetPassword" class="reset-password" type="button">Mot de passe oublié ?</button><form id="passwordResetForm" hidden><label>Nouveau mot de passe<input name="newPassword" type="password" autocomplete="new-password" minlength="6" required></label><label>Confirmer le mot de passe<input name="confirmPassword" type="password" autocomplete="new-password" minlength="6" required></label><button>Enregistrer mon nouveau mot de passe <span>→</span></button></form>
     <p id="authMessage" role="status"></p>
+    </div>
   </div>
 </section>
 <div id="appScreen" hidden>
