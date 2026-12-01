@@ -41,8 +41,5 @@ function adjustSilhouette() {
 }
 
 const silhouetteObserver = new MutationObserver(adjustSilhouette);
-const silhouetteContainer = document.querySelector("#bodyChanges");
-const silhouetteProfile = document.querySelector("#profileCard");
-if (silhouetteContainer) silhouetteObserver.observe(silhouetteContainer, { childList: true, subtree: true });
-if (silhouetteProfile) silhouetteObserver.observe(silhouetteProfile, { childList: true, subtree: true });
+silhouetteObserver.observe(document.querySelector("#bodyChanges"), { childList: true, subtree: true });
 adjustSilhouette();
