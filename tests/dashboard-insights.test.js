@@ -12,7 +12,7 @@ function loadCalculations() {
     JSON,
     Date,
     sessionStorage: { getItem: key => store.get(key) || null, setItem: (key, value) => store.set(key, value) },
-    document: { querySelector: () => null, createElement: () => ({}) },
+    document: { querySelector: () => null, createElement: () => ({}), addEventListener: () => {} },
     MutationObserver: class { observe() {} },
     measured: () => [],
     fmt: value => String(value),
