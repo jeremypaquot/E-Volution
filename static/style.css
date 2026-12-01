@@ -21,3 +21,8 @@
 }
 
 .measure-form>button:disabled{opacity:.68;cursor:wait;box-shadow:none}
+
+@media (min-width:761px){
+  .auth-card:before{width:50%;padding:64px 54px}
+  .auth-content{margin-left:50%;padding:60px 56px 54px}
+}
