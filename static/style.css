@@ -6,10 +6,10 @@
 /* Connexion : mise en page bureau et protection des formulaires masqués */
 [hidden]{display:none!important}
 @media (min-width:761px){
-  .auth-card{width:min(1080px,calc(100vw - 56px));min-height:640px;padding:0}
-  .auth-card:before{width:44%;padding:64px 54px;font-size:34px}
+  .auth-card{--auth-panel-width:50%;width:min(1080px,calc(100vw - 56px));min-height:640px;padding:0}
+  .auth-card:before{width:var(--auth-panel-width);padding:64px 54px;font-size:34px}
   .auth-card:after{left:54px;bottom:56px}
-  .auth-content{position:relative;display:flex;flex-direction:column;justify-content:center;min-height:640px;margin-left:44%;padding:60px clamp(42px,6vw,76px) 54px}
+  .auth-content{position:relative;display:flex;flex-direction:column;justify-content:center;min-height:640px;margin-left:var(--auth-panel-width);padding:60px clamp(42px,6vw,76px) 54px}
   .auth-content .auth-brand{margin-bottom:20px}
 }
 @media (max-width:760px){
@@ -29,8 +29,3 @@
 .silhouette:after{content:"";position:absolute;inset:20px 24px 38px;background:url("anatomie-clinique-v2.png") center center/contain no-repeat;z-index:1;pointer-events:none}
 .silhouette svg,.silhouette-note{z-index:2}
 .silhouette .anatomy>ellipse,.silhouette .anatomy>path{opacity:0}
-
-@media (min-width:761px){
-  .auth-card:before{width:50%;padding:64px 54px}
-  .auth-content{margin-left:50%;padding:60px 56px 54px}
-}
