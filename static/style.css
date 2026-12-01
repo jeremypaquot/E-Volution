@@ -19,3 +19,5 @@
   .auth-card h1{font-size:29px}
   .auth-card h1:after{content:none}
 }
+
+.measure-form>button:disabled{opacity:.68;cursor:wait;box-shadow:none}
