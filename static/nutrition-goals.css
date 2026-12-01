@@ -1,0 +1,3 @@
+/* Masque la colonne Recomposition (3e colonne de données) et rééquilibre le tableau. */
+.energy-row{grid-template-columns:1.55fr repeat(3,1fr)}
+.energy-row>:nth-child(3){display:none}
