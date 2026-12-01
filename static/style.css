@@ -50,3 +50,9 @@
   .measure-form label:first-child,.measure-form>button,.profile-form>button{grid-column:span 1}
   .measure-form>button,.profile-form>button{min-height:50px}
 }
+
+/* Les repères suivent l’illustration anatomique affichée, pas l’ancien gabarit SVG. */
+.silhouette .waistline-zone,.silhouette svg .callout:nth-of-type(2){transform:translateY(-8px)}
+.silhouette .waist-zone,.silhouette svg .callout:nth-of-type(3){transform:translateY(-20px)}
+.silhouette .hips-zone,.silhouette svg .callout:nth-of-type(4){transform:translateY(-25px)}
+.silhouette .thigh-zone,.silhouette svg .callout:nth-of-type(5){transform:translateY(-13px)}
