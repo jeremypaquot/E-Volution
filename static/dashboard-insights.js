@@ -79,14 +79,19 @@ function renderAchievements() {
   container.innerHTML = '<div class="achievements-head"><div><p class="eyebrow">MES TROPHÉES</p><h2>Chaque palier compte.</h2><p class="muted">' + reference + '</p></div></div><div class="trophy-list" aria-label="Trophées de perte de poids">' + trophyCards + "</div>" + speed;
 }
 
-const achievementObserver = new MutationObserver(() => {
+function renderEnhancements() {
   try { renderAchievements(); } catch (error) { console.error("Impossible d’afficher les trophées", error); }
-});
-const metricContainer = document.querySelector("#metrics");
-const profileContainer = document.querySelector("#profileCard");
-if (metricContainer) achievementObserver.observe(metricContainer, { childList: true });
-if (profileContainer) achievementObserver.observe(profileContainer, { childList: true });
-renderAchievements();
+  try { globalThis.applySilhouetteAdjustments?.(); } catch (error) { console.error("Impossible d’afficher la silhouette", error); }
+}
+
+/* Le rendu d’origine reste prioritaire : les données et les onglets ne dépendent jamais des widgets. */
+if (typeof render === "function") {
+  const renderApplication = render;
+  render = function () {
+    renderApplication();
+    renderEnhancements();
+  };
+}
 
 /* Exposé pour les vérifications automatisées locales, sans dépendance Supabase. */
 globalThis.EvolutionDashboard = { TROPHY_MILESTONES, weightProgress };

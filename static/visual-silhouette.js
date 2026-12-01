@@ -40,9 +40,4 @@ function adjustSilhouette() {
   moveCallout(callouts[1], 224, 180, 249, "VENTRE");
 }
 
-const silhouetteObserver = new MutationObserver(adjustSilhouette);
-const silhouetteContainer = document.querySelector("#bodyChanges");
-const silhouetteProfile = document.querySelector("#profileCard");
-if (silhouetteContainer) silhouetteObserver.observe(silhouetteContainer, { childList: true, subtree: true });
-if (silhouetteProfile) silhouetteObserver.observe(silhouetteProfile, { childList: true, subtree: true });
-adjustSilhouette();
+globalThis.applySilhouetteAdjustments = adjustSilhouette;
