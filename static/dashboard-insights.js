@@ -84,8 +84,14 @@ function renderEnhancements() {
   try { globalThis.applySilhouetteAdjustments?.(); } catch (error) { console.error("Impossible d’afficher la silhouette", error); }
 }
 
-/* Les widgets ne s’exécutent qu’après le rendu natif de l’application. */
-document.addEventListener("evolution:rendered", renderEnhancements);
+/* Le rendu d’origine reste prioritaire : les données et les onglets ne dépendent jamais des widgets. */
+if (typeof render === "function") {
+  const renderApplication = render;
+  render = function () {
+    renderApplication();
+    renderEnhancements();
+  };
+}
 
 /* Exposé pour les vérifications automatisées locales, sans dépendance Supabase. */
 globalThis.EvolutionDashboard = { TROPHY_MILESTONES, weightProgress };
