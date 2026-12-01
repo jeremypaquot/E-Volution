@@ -4,12 +4,12 @@
   const help=document.querySelector('#pwaHelp');
   const display=window.matchMedia('(display-mode: standalone)');
   const installed=()=>display.matches||navigator.standalone===true;
-  let prompt=null,dismissed=false;
+  let prompt=null;
   const hide=()=>{panel.hidden=true;button.hidden=true};
-  document.querySelector('#pwaDismiss').addEventListener('click',()=>{dismissed=true;hide()});
+  panel.hidden=installed();
   window.addEventListener('beforeinstallprompt',event=>{
     event.preventDefault();prompt=event;
-    if(!installed()&&!dismissed){panel.hidden=false;button.hidden=false}
+    if(!installed()){panel.hidden=false;button.hidden=false}
   });
   button.addEventListener('click',async()=>{
     if(!prompt)return;
@@ -24,6 +24,8 @@
   if(ios&&!installed()){
     panel.hidden=false;
     help.textContent='Sur iPhone ou iPad : ouvrez cette page dans Safari, touchez Partager, puis « Sur l’écran d’accueil » et « Ajouter ».';
+  }else if(!installed()){
+    help.textContent='Dans le menu de Chrome ou Edge, choisissez « Installer l’application » ou « Ajouter à l’écran d’accueil ».';
   }
   if('serviceWorker' in navigator&&window.isSecureContext){
     window.addEventListener('load',()=>{

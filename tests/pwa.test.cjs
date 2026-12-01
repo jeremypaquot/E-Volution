@@ -62,6 +62,13 @@ test('iPhone gets Safari steps while an installed app hides the invitation',()=>
   const iphone=ui({ios:true});assert.equal(iphone.elements['#pwaInstall'].hidden,false);assert.match(iphone.elements['#pwaHelp'].textContent,/Safari.*Partager.*écran d’accueil/);
   const installed=ui({ios:true,standalone:true});assert.equal(installed.elements['#pwaInstall'].hidden,true);
 });
+test('installation help belongs only to the end of the dashboard',()=>{
+  const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+  const dashboard=html.slice(html.indexOf('<section id="dashboard"'),html.indexOf('<section id="entry"'));
+  assert.match(dashboard,/<section id="summary"[^>]*><\/section><aside id="pwaInstall"/);
+  assert.equal((html.match(/id="pwaInstall"/g)||[]).length,1);
+  assert.doesNotMatch(html,/id="pwaDismiss"/);
+});
 test('Android install prompt requires a tap and is consumed once',async()=>{
   const s=ui();let prompts=0;
   s.events.beforeinstallprompt({preventDefault(){},prompt:async()=>prompts++,userChoice:Promise.resolve({outcome:'accepted'})});
