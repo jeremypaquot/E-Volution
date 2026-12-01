@@ -8,10 +8,18 @@ Ouvrez `index.html` dans un navigateur. Rien à installer : les profils et mesur
 
 Dans **Paramètres → Sauvegarde complète**, le compte administrateur peut télécharger un JSON de tous les profils et mesures ou utiliser le bouton juste en dessous, **Sauvegarder le JSON sur GitHub**.
 
-Pour l’envoi GitHub, créez un jeton personnel à accès limité depuis <https://github.com/settings/personal-access-tokens/new>, avec uniquement le dépôt `jeremypaquot/Porgression-svg` et la permission **Contents: Read and write**. Saisissez-le dans le formulaire affiché au premier clic, puis choisissez **Connecter et sauvegarder**. Les clics suivants envoient directement le JSON pendant la même session de page.
+Le bouton GitHub lance directement la sauvegarde avec la session E-Volution déjà connectée. Aucun formulaire GitHub, aucun jeton à saisir dans l’application, y compris après un rechargement ou sur un autre appareil.
 
-Le jeton reste uniquement en mémoire, jamais dans le code, le JSON ou le stockage du navigateur. Il est effacé au rechargement, à la déconnexion ou via **Oublier le jeton GitHub**. La connexion GitHub utilisée dans Codex ne donne pas automatiquement accès à l’application.
+L’envoi est effectué par la fonction Supabase `github-backup`, qui vérifie la session auprès de Supabase Auth et l’identité du compte administrateur. Elle appelle ensuite `create_manual_backup` avec la session de cet administrateur. Aucune clé de service Supabase n’est utilisée. Les identifiants GitHub restent dans les secrets du serveur, jamais dans le navigateur, le dépôt ou le JSON.
 
-Chaque envoi crée un nouveau fichier `sauvegardes/e-volution-sauvegarde-<date>-<identifiant>.json`, sans remplacer les précédents. Le format est identique au téléchargement manuel : `version`, `created_at`, `profiles`, `measurements`. La fonction Supabase existante `create_manual_backup` garde le contrôle d’accès administrateur et crée l’instantané. Le dépôt de destination doit rester privé ; l’application vérifie ce point avant de créer l’instantané et de l’envoyer. Aucun secret serveur supplémentaire n’est nécessaire.
+Chaque envoi crée un nouveau fichier `sauvegardes/e-volution-sauvegarde-<date>-<identifiant>.json`, sans remplacer les précédents. Le format est identique au téléchargement manuel : `version`, `created_at`, `profiles`, `measurements`. Le serveur refuse l’envoi si le dépôt de destination n’est pas privé. La taille maximale de l’envoi direct est de 20 Mio.
 
 Si GitHub refuse l’envoi, un message explique l’erreur ; le téléchargement manuel reste disponible. Après une coupure réseau ou un délai dépassé, vérifiez le dépôt avant de réessayer : GitHub peut avoir reçu le fichier sans que la confirmation soit arrivée.
+
+## Configuration du serveur (une seule fois)
+
+1. Dans les secrets Edge Functions du projet Supabase `xhqanzrgbdlonqbaefar`, enregistrer `GITHUB_BACKUP_TOKEN` avec un jeton limité au dépôt `jeremypaquot/Porgression-svg`, permission **Contents: Read and write**. La valeur se saisit directement dans Supabase et ne doit pas être partagée dans le chat ou le code.
+2. Déployer `supabase/functions/github-backup/index.ts` sous le nom `github-backup`, avec la vérification JWT activée (`supabase/config.toml`). Le code est autonome et peut être collé dans l’éditeur Supabase. Via CLI : `supabase functions deploy github-backup --project-ref xhqanzrgbdlonqbaefar`.
+3. Vérifier depuis le compte administrateur qu’un clic crée un fichier dans le dépôt privé. La configuration ne sera plus demandée dans l’application. Renouveler le secret serveur si le jeton expire ou est révoqué.
+
+Tests locaux : `node --test tests/*.test.cjs`.

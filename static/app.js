@@ -11,30 +11,15 @@ function rowFromDb(r){return {id:r.id,date:r.measured_on,weight:r.weight,waist:r
 async function load(){const p=await db.from("profiles").select("*").eq("id",user.id).maybeSingle();if(p.error)throw p.error;profile=p.data||{id:user.id,display_name:user.email.split("@")[0],birth_date:null,sex:"unspecified",height_cm:null,activity_level:"sedentary",nutrition_goal:"maintenance"};profile.activity_level||="sedentary";profile.nutrition_goal||="maintenance";const m=await db.from("measurements").select("*").order("measured_on").order("id");if(m.error)throw m.error;data=m.data.map(rowFromDb);fillProfile();render()}
 async function saveProfile(){const v=new FormData($("#profileForm"));profile={id:user.id,display_name:v.get("name").trim(),birth_date:v.get("birthdate")||null,sex:v.get("sex"),height_cm:v.get("heightCm")?Number(v.get("heightCm")):null,activity_level:v.get("activityLevel"),nutrition_goal:v.get("nutritionGoal"),updated_at:new Date().toISOString()};const r=await db.from("profiles").upsert(profile);if(r.error)throw r.error;message("#profileMessage","Profil enregistré et synchronisé.");render()}
 function fillProfile(){const f=$("#profileForm");f.name.value=profile.display_name||"";f.birthdate.value=profile.birth_date||"";f.sex.value=profile.sex||"unspecified";f.heightCm.value=profile.height_cm||"";f.activityLevel.value=profile.activity_level||"sedentary";f.nutritionGoal.value=profile.nutrition_goal||"maintenance"}
-const BACKUP_REPOSITORY="jeremypaquot/Porgression-svg";
-let githubBackupToken="",backupBusy=false;
+let backupBusy=false;
 function renderBackup(){
   const panel=$("#adminBackup");if(!panel)return;
-  if(user?.id!==ADMIN_USER_ID){githubBackupToken="";panel.hidden=true;panel.innerHTML="";return}
+  if(user?.id!==ADMIN_USER_ID){panel.hidden=true;panel.innerHTML="";return}
   if(backupBusy)return;
   panel.hidden=false;
-  panel.innerHTML=`<p class="eyebrow">ADMINISTRATION</p><h2>Sauvegarde complète</h2>
-    <p class="muted">Crée un instantané privé de tous les profils et mesures, puis télécharge une copie sur cet appareil.</p>
-    <button id="manualBackup" type="button">Créer une sauvegarde maintenant</button>
-    <button id="githubBackup" type="button">Sauvegarder le JSON sur GitHub</button>
-    <p class="muted">Enregistre une nouvelle copie datée dans le dépôt privé Porgression-svg, sans téléchargement manuel.</p>
-    <form id="githubBackupForm" hidden>
-      <p class="muted" id="githubTokenHelp">Crée un <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">jeton GitHub à accès limité</a> : sélectionne uniquement Porgression-svg et autorise « Contents : Read and write ». Le jeton reste en mémoire jusqu’au rechargement de la page ou à la déconnexion.</p>
-      <label for="githubBackupToken">Jeton GitHub<input id="githubBackupToken" type="password" autocomplete="off" spellcheck="false" autocapitalize="none" aria-describedby="githubTokenHelp" required></label>
-      <button type="submit">Connecter et sauvegarder</button><button id="cancelGithubBackup" type="button">Annuler</button>
-    </form>
-    <button id="forgetGithubToken" type="button" ${githubBackupToken?"":"hidden"}>Oublier le jeton GitHub</button>
-    <p id="backupMessage" role="status"></p>`;
+  panel.innerHTML='<p class="eyebrow">ADMINISTRATION</p><h2>Sauvegarde complète</h2><p class="muted">Crée un instantané privé de tous les profils et mesures, puis télécharge une copie sur cet appareil.</p><button id="manualBackup" type="button">Créer une sauvegarde maintenant</button><button id="githubBackup" type="button">Sauvegarder le JSON sur GitHub</button><p class="muted">Enregistre directement une nouvelle copie datée dans le dépôt privé Porgression-svg.</p><p id="backupMessage" role="status"></p>';
   $("#manualBackup").onclick=createManualBackup;
-  $("#githubBackup").onclick=()=>{if(githubBackupToken)return createGithubBackup();$("#githubBackupForm").hidden=false;$("#githubBackupToken").focus()};
-  $("#githubBackupForm").onsubmit=e=>{e.preventDefault();const input=$("#githubBackupToken"),token=input.value.trim();if(!token)return;githubBackupToken=token;input.value="";$("#githubBackupForm").hidden=true;$("#forgetGithubToken").hidden=false;return createGithubBackup()};
-  $("#cancelGithubBackup").onclick=()=>{$("#githubBackupToken").value="";$("#githubBackupForm").hidden=true};
-  $("#forgetGithubToken").onclick=()=>{githubBackupToken="";$("#forgetGithubToken").hidden=true;message("#backupMessage","Jeton GitHub oublié.")};
+  $("#githubBackup").onclick=createGithubBackup;
 }
 function backupState(busy){backupBusy=busy;if(!busy&&user?.id===ADMIN_USER_ID&&!$("#manualBackup"))renderBackup();document.querySelectorAll("#adminBackup button").forEach(button=>button.disabled=busy)}
 async function backupPayload(){
@@ -53,31 +38,19 @@ async function createManualBackup(){
     message("#backupMessage","Sauvegarde créée et téléchargée. Conserve ce fichier dans un emplacement sûr.");
   }catch(error){message("#backupMessage","La sauvegarde a échoué : "+error.message,"error")}finally{backupState(false)}
 }
-async function githubBackupRequest(path,token,options={}){
-  const response=await fetch("https://api.github.com/repos/"+BACKUP_REPOSITORY+path,{
-    ...options,headers:{Accept:"application/vnd.github+json",Authorization:"Bearer "+token,"X-GitHub-Api-Version":"2026-03-10",...(options.body?{"Content-Type":"application/json"}:{})},signal:AbortSignal.timeout(60000)
-  });
-  if(!response.ok){
-    const errors={401:"Jeton GitHub invalide ou expiré. Saisis un nouveau jeton.",403:"Accès refusé par GitHub. Vérifie les droits Contents : Read and write et les limites GitHub.",404:"Dépôt introuvable ou inaccessible. Autorise le jeton sur Porgression-svg.",409:"Conflit GitHub. Réessaie pour créer une nouvelle sauvegarde.",422:"GitHub a refusé la création du fichier. Vérifie les droits du jeton et les règles du dépôt."};
-    if(response.status===401){githubBackupToken="";$("#forgetGithubToken").hidden=true}
-    throw new Error(errors[response.status]||"GitHub est indisponible ("+response.status+"). Réessaie plus tard.");
-  }
-  return response.json();
-}
 async function createGithubBackup(){
-  if(backupBusy||user?.id!==ADMIN_USER_ID||!githubBackupToken)return;
-  const token=githubBackupToken,adminId=user.id;backupState(true);message("#backupMessage","Sauvegarde et envoi vers GitHub en cours…");
+  if(backupBusy||user?.id!==ADMIN_USER_ID)return;
+  const adminId=user.id;backupState(true);message("#backupMessage","Sauvegarde et envoi vers GitHub en cours…");
   try{
-    const repository=await githubBackupRequest("",token);
-    if(repository.private!==true)throw new Error("Le dépôt Porgression-svg doit être privé pour recevoir les sauvegardes.");
-    if(user?.id!==adminId)throw new Error("Session terminée. Reconnecte-toi avant de sauvegarder.");
-    const payload=await backupPayload(),bytes=new TextEncoder().encode(JSON.stringify(payload,null,2));
-    let binary="";for(let i=0;i<bytes.length;i+=32768)binary+=String.fromCharCode(...bytes.subarray(i,i+32768));
-    const filename=backupFilename(payload).replace(/\.json$/,"-"+crypto.randomUUID()+".json"),path="sauvegardes/"+filename;
-    if(user?.id!==adminId)throw new Error("Session terminée. Reconnecte-toi avant de sauvegarder.");
-    await githubBackupRequest("/contents/"+path,token,{method:"PUT",body:JSON.stringify({message:"Sauvegarde E-Volution du "+payload.created_at,content:btoa(binary)})});
-    message("#backupMessage","JSON sauvegardé dans Porgression-svg : "+path);
-  }catch(error){message("#backupMessage",error.name==="TimeoutError"?"GitHub n’a pas répondu à temps. Vérifie le dépôt avant de réessayer.":"Envoi GitHub impossible : "+error.message,"error")}finally{backupState(false)}
+    const r=await db.functions.invoke("github-backup",{body:{}});
+    if(user?.id!==adminId)return;
+    if(r.error){
+      let detail=null;try{detail=await r.error.context?.json()}catch{}
+      throw new Error(detail?.message||"Le service de sauvegarde GitHub est indisponible. Réessaie plus tard.");
+    }
+    if(r.data?.ok!==true||typeof r.data.path!=="string"||!r.data.path.startsWith("sauvegardes/e-volution-sauvegarde-"))throw new Error("La sauvegarde n’a pas été confirmée par le serveur.");
+    message("#backupMessage","JSON sauvegardé dans Porgression-svg : "+r.data.path);
+  }catch(error){if(user?.id===adminId)message("#backupMessage","Envoi GitHub impossible : "+error.message,"error")}finally{backupState(false)}
 }
 function renderProfile(){const w=measured("weight").at(-1)?.weight,h=profile.height_cm,bmi=w&&h?w/((h/100)**2):null,activity={sedentary:"Sédentaire",light:"Peu actif",moderate:"Modérément actif",active:"Actif",very_active:"Très actif"}[profile.activity_level]||"Sédentaire",goal={deficit:"Déficit",recomposition:"Recomposition",maintenance:"Maintien",gain:"Prise de masse"}[profile.nutrition_goal]||"Maintien";$("#welcomeName").textContent=profile.display_name||user.email;$("#profileCard").innerHTML='<div><p class="eyebrow">VOTRE PROFIL</p><h2>'+ (profile.display_name||"Votre profil")+'</h2></div><div class="profile-stats"><span><small>Âge</small><strong>'+age(profile.birth_date)+' ans</strong></span><span><small>Sexe</small><strong>'+({male:"Homme",female:"Femme",unspecified:"—"}[profile.sex]||"—")+'</strong></span><span><small>Taille</small><strong>'+(h?fmt(h)+" cm":"—")+'</strong></span><span><small>Poids actuel</small><strong>'+(w?fmt(w)+" kg":"—")+'</strong></span><span><small>IMC</small><strong>'+(bmi?fmt(bmi):"—")+'</strong></span><span><small>Activité</small><strong>'+activity+'</strong></span><span><small>Objectif</small><strong>'+goal+'</strong></span></div>'}
 function renderMetrics(){const r=ordered(),box=$("#metrics");if(!r.length){box.innerHTML='<div class="empty">Ajoutez votre première mesure dans l’onglet Saisie.</div>';$("#days").innerHTML='—<small>jours de suivi</small>';return}const days=Math.round((new Date(r.at(-1).date+"T12:00")-new Date(r[0].date+"T12:00"))/864e5);$("#days").innerHTML=days+'<small>jours de suivi</small>';let html="";for(const [key,label,unit] of FIELDS.slice(0,2)){const a=measured(key);if(!a.length)continue;const last=a.at(-1),prev=a.at(-2)||last,first=a[0];html+='<article class="metric"><p>Dernier '+label.toLowerCase()+'</p><strong>'+fmt(last[key])+" "+unit+'</strong><small>'+change(last[key]-prev[key],unit)+'</small></article><article class="metric"><p>Évolution du '+label.toLowerCase()+'</p><strong>'+change(last[key]-first[key],unit)+'</strong><small>Depuis le début</small></article>'}const w=measured("weight");if(w.length){const peak=w.reduce((a,b)=>a.weight>b.weight?a:b),last=w.at(-1);html+='<article class="metric"><p>Depuis le poids le plus haut</p><strong>'+change(last.weight-peak.weight,"kg")+'</strong><small>Maximum : '+fmt(peak.weight)+' kg</small></article>'}box.innerHTML=html}
@@ -91,11 +64,11 @@ function render(){renderProfile();renderMetrics();renderList();visual();weightCh
 async function saveMeasurement(e){e.preventDefault();if(savingMeasurement)return;const form=e.currentTarget,button=form.querySelector("button[type=submit],button:not([type])"),v=new FormData(form),payload={user_id:user.id,measured_on:v.get("date")};savingMeasurement=true;const label=button?.innerHTML;if(button){button.disabled=true;button.textContent="Enregistrement…"}message("#message","Enregistrement et synchronisation en cours…");try{for(const [k] of FIELDS)payload[k==="height"?"waistline":k]=v.get(k)?Number(v.get(k)):null;const r=await db.from("measurements").insert(payload);if(r.error)throw r.error;await load();form.reset();form.date.value=new Date().toISOString().slice(0,10);message("#message","Mesure enregistrée et synchronisée.");document.querySelector('[data-view="dashboard"]')?.click()}catch(err){message("#message","Impossible d’enregistrer la mesure : "+err.message,"error")}finally{savingMeasurement=false;if(button){button.disabled=false;button.innerHTML=label}}}
 async function editMeasurement(e){const row=e.target.closest(".measure-row");if(!row)return;const id=Number(row.dataset.id);if(e.target.classList.contains("delete")){const r=await db.from("measurements").delete().eq("id",id);if(r.error)return alert(r.error.message)}if(e.target.classList.contains("save")){const p={measured_on:row.querySelector('[data-field="date"]').value};row.querySelectorAll("input").forEach(i=>{if(i.dataset.field!=="date")p[i.dataset.field==="height"?"waistline":i.dataset.field]=i.value?Number(i.value):null});const r=await db.from("measurements").update(p).eq("id",id);if(r.error)return alert(r.error.message)}await load()}
 async function auth(e){e.preventDefault();const form=e.currentTarget,v=new FormData(form),email=v.get("email").trim(),password=v.get("password"),signup=$(".auth-tab.active").dataset.auth==="signup",button=$("#authSubmit");button.disabled=true;button.textContent=signup?"Création…":"Connexion…";message("#authMessage","");const r=signup?await db.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}}):await db.auth.signInWithPassword({email,password});button.disabled=false;button.innerHTML=(signup?"Créer mon compte":"Se connecter")+' <span>→</span>';if(r.error){if(r.error.message==="Email not confirmed"){const resend=await db.auth.resend({type:"signup",email,options:{emailRedirectTo:location.origin+location.pathname}});return message("#authMessage",resend.error?"Votre adresse n’est pas confirmée. Vérifiez vos e-mails ou réessayez dans un instant.":"Un nouveau lien de confirmation vient d’être envoyé à "+email+". Ouvrez-le : il revient directement sur E‑Volution.","error")}const errors={"Invalid login credentials":"E-mail ou mot de passe incorrect.","User already registered":"Cette adresse e-mail possède déjà un compte : connectez-vous avec son mot de passe.","Password should be at least 6 characters.":"Le mot de passe doit contenir au moins 6 caractères."};return message("#authMessage",errors[r.error.message]||"Impossible de se connecter. Vérifiez votre connexion puis réessayez.","error")}if(signup&&!r.data.session)return message("#authMessage","Compte créé pour "+email+". Ouvrez l’e-mail de confirmation : le lien revient maintenant directement sur E‑Volution.","success");if(signup)message("#authMessage","Compte créé et connexion réussie.","success");}
-async function show(session){if(user?.id!==session?.user?.id){githubBackupToken="";const panel=$("#adminBackup");if(panel){panel.innerHTML="";panel.hidden=true}}user=session?.user||null;$("#authScreen").hidden=!!user;$("#appScreen").hidden=!user;if(user){try{await load()}catch(e){message("#authMessage",e.message,"error")}}}
+async function show(session){if(user?.id!==session?.user?.id){const panel=$("#adminBackup");if(panel){panel.innerHTML="";panel.hidden=true}}user=session?.user||null;$("#authScreen").hidden=!!user;$("#appScreen").hidden=!user;if(user){try{await load()}catch(e){message("#authMessage",e.message,"error")}}}
 $(".auth-tabs").onclick=e=>{if(!e.target.matches(".auth-tab"))return;document.querySelectorAll(".auth-tab").forEach(x=>x.classList.remove("active"));e.target.classList.add("active");$("#authSubmit").innerHTML=(e.target.dataset.auth==="signup"?"Créer mon compte":"Se connecter")+' <span>→</span>';$("#authForm").password.autocomplete=e.target.dataset.auth==="signup"?"new-password":"current-password";$("#authMessage").textContent=""};
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab,.view").forEach(x=>x.classList.remove("active"));b.classList.add("active");$("#"+b.dataset.view).classList.add("active")});
 const redirectUrl=location.origin+location.pathname;
-const revealPasswordReset=()=>{user=null;githubBackupToken="";renderBackup();$("#authScreen").hidden=false;$("#appScreen").hidden=true;$("#authForm").hidden=true;$(".auth-tabs").hidden=true;$("#magicLogin").hidden=true;$("#resetPassword").hidden=true;$("#passwordResetForm").hidden=false;message("#authMessage","Choisissez votre nouveau mot de passe.","success")};
+const revealPasswordReset=()=>{user=null;renderBackup();$("#authScreen").hidden=false;$("#appScreen").hidden=true;$("#authForm").hidden=true;$(".auth-tabs").hidden=true;$("#magicLogin").hidden=true;$("#resetPassword").hidden=true;$("#passwordResetForm").hidden=false;message("#authMessage","Choisissez votre nouveau mot de passe.","success")};
 $("#magicLogin").onclick=async()=>{const email=$("#authForm").email.value.trim();if(!email)return message("#authMessage","Saisissez d’abord votre adresse e-mail.","error");const button=$("#magicLogin");button.disabled=true;button.textContent="Envoi du lien…";const r=await db.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:redirectUrl}});button.disabled=false;button.textContent="Recevoir un lien de connexion";if(r.error)return message("#authMessage","Impossible d’envoyer le lien : vérifiez l’adresse e-mail ou créez d’abord le compte.","error");message("#authMessage","Lien de connexion envoyé à "+email+". Ouvrez-le pour accéder directement à E‑Volution.","success")};
 $("#resetPassword").onclick=async()=>{const email=$("#authForm").email.value.trim();if(!email)return message("#authMessage","Saisissez d’abord votre adresse e-mail.","error");const button=$("#resetPassword");button.disabled=true;button.textContent="Envoi…";const r=await db.auth.resetPasswordForEmail(email,{redirectTo:redirectUrl});button.disabled=false;button.textContent="Mot de passe oublié ?";if(r.error)return message("#authMessage","Impossible d’envoyer le lien de réinitialisation. Réessayez dans un instant.","error");message("#authMessage","E-mail envoyé à "+email+". Ouvrez le lien puis choisissez votre nouveau mot de passe.","success")};
 $("#passwordResetForm").onsubmit=async e=>{e.preventDefault();const v=new FormData(e.currentTarget),password=v.get("newPassword");if(password!==v.get("confirmPassword"))return message("#authMessage","Les deux mots de passe ne correspondent pas.","error");const r=await db.auth.updateUser({password});if(r.error)return message("#authMessage","Impossible de modifier le mot de passe : "+r.error.message,"error");e.currentTarget.reset();message("#authMessage","Mot de passe modifié. Vous pouvez maintenant utiliser E‑Volution.","success");await show((await db.auth.getSession()).data.session)};
