@@ -1,6 +1,7 @@
 if (location.search) history.replaceState({}, document.title, location.pathname + location.hash);
 const FIELDS=[["weight","Poids","kg"],["waist","Ventre","cm"],["height","Tour de taille","cm"],["hips","Tour de hanches","cm"],["thigh","Cuisse","cm"],["arm","Bras","cm"]];
-const db=window.supabase.createClient(window.EVOLUTION_SUPABASE_URL,window.EVOLUTION_SUPABASE_PUBLISHABLE_KEY);\nconst ADMIN_USER_ID="46e0ea28-dd26-4903-9b4d-2fce19145292";
+const db=window.supabase.createClient(window.EVOLUTION_SUPABASE_URL,window.EVOLUTION_SUPABASE_PUBLISHABLE_KEY);
+const ADMIN_USER_ID="46e0ea28-dd26-4903-9b4d-2fce19145292";
 let user=null,profile=null,data=[],weightChart,waistChart;
 const $=s=>document.querySelector(s), fmt=x=>new Intl.NumberFormat("fr-FR",{maximumFractionDigits:1}).format(x), ordered=()=>[...data].sort((a,b)=>a.date.localeCompare(b.date)||a.id-b.id), measured=k=>ordered().filter(x=>Number.isFinite(x[k]));
 const message=(id,text,kind="success")=>{const el=$(id);el.textContent=text;el.className=kind};
