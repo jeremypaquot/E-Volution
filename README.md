@@ -33,3 +33,7 @@ La prod est une PWA : <https://jeremypaquot.github.io/Progression/>. L’icône 
 - **Ordinateur** : utiliser l’option d’installation de Chrome ou Edge lorsqu’elle est disponible.
 
 L’application installée utilise le même compte et les mêmes données synchronisées. Internet reste nécessaire pour la connexion, la consultation des mesures et les sauvegardes. Sans connexion, une page explique comment réessayer ; aucune mesure ni réponse d’API n’est mise en cache par le service worker. Seuls cette page et les icônes publiques sont conservées. Les mises à jour ne forcent pas de rechargement pendant une saisie ; fermer puis rouvrir l’application permet l’activation d’une nouvelle version du service worker.
+
+## Suivi sportif (développement)
+
+Saisie des séances, kilomètres de course et de vélo par période et en cumul, graphiques hebdomadaires et mensuels, répartition des sports, moyennes et bilan hebdomadaire personnalisé. Voir [le guide du suivi sportif](docs/SPORTS.md). La connexion automatique Strava est abandonnée ; le premier import d’historique utilise le fichier fourni par l’utilisateur.
